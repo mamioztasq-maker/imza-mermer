@@ -96,14 +96,14 @@ const projects: Project[] = [
 export default function Page() {
   const [active, setActive] = useState<Page>("home");
   const [menu, setMenu] = useState(false);
-  const [index, setIndex] = useState(0);
+  const [index] = useState(0);
   const [selectedStone, setSelectedStone] = useState<Stone | null>(null);
   const [selectedProject, setSelectedProject] = useState<Project | null>(null);
   const [fullscreen, setFullscreen] = useState(false);
 
   const go = (p: Page) => {
     setMenu(false);
-    setTimeout(() => setActive(p), 250);
+    setActive(p);
   };
 
   const openStone = (stone: Stone) => {
@@ -120,8 +120,8 @@ export default function Page() {
     <main className="relative h-screen overflow-hidden bg-black text-white">
       <LuxuryBG />
 
-      <div className="pointer-events-none fixed inset-0 z-[50] opacity-20">
-        <div className="absolute left-1/2 top-1/2 h-[500px] w-[500px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-white blur-[140px]" />
+      <div className="pointer-events-none fixed inset-0 z-[50] opacity-10">
+        <div className="absolute left-1/2 top-1/2 h-[320px] w-[320px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-white blur-[70px]" />
       </div>
 
       <header className="fixed left-0 top-0 z-50 flex w-full items-center justify-between px-6 py-6">
@@ -134,7 +134,7 @@ export default function Page() {
 
         <button
           onClick={() => setMenu(true)}
-          className="flex items-center gap-3 rounded-full border border-white/20 px-5 py-3 text-xs uppercase tracking-[0.3em] backdrop-blur-xl transition hover:bg-white hover:text-black"
+          className="flex items-center gap-3 rounded-full border border-white/20 px-5 py-3 text-xs uppercase tracking-[0.3em] backdrop-blur-md transition hover:bg-white hover:text-black"
         >
           Menü <Menu size={18} />
         </button>
@@ -156,10 +156,11 @@ export default function Page() {
             initial={{ y: "-100%" }}
             animate={{ y: 0 }}
             exit={{ y: "-100%" }}
-            className="fixed inset-0 z-[100] bg-black/95 p-10 backdrop-blur-2xl"
+            transition={{ duration: 0.25 }}
+            className="fixed inset-0 z-[100] bg-black/95 p-10 backdrop-blur-md"
           >
             <div className="flex justify-end">
-              <button onClick={() => setMenu(false)}>
+              <button onClick={() => setMenu(false)} aria-label="Menüyü kapat">
                 <X />
               </button>
             </div>
@@ -174,7 +175,7 @@ export default function Page() {
                 <button
                   key={page}
                   onClick={() => go(page as Page)}
-                  className="flex justify-between border-b border-white/10 pb-5 transition hover:pl-4"
+                  className="flex justify-between border-b border-white/10 pb-5 text-left transition hover:pl-4"
                 >
                   {label}
                   <ArrowUpRight />
@@ -188,10 +189,10 @@ export default function Page() {
       <AnimatePresence mode="wait">
         <motion.section
           key={active}
-          initial={{ opacity: 0, y: 40, filter: "blur(10px)" }}
-          animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-          exit={{ opacity: 0, y: -40 }}
-          transition={{ duration: 0.6 }}
+          initial={{ opacity: 0, y: 14 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0, y: -14 }}
+          transition={{ duration: 0.18 }}
           className="relative z-10 h-screen w-screen overflow-y-auto"
         >
           {active === "home" && (
@@ -233,7 +234,7 @@ export default function Page() {
                 ].map(([num, label]) => (
                   <div
                     key={label}
-                    className="rounded-[24px] border border-white/10 bg-white/5 p-5 backdrop-blur-xl"
+                    className="rounded-[24px] border border-white/10 bg-white/5 p-5 backdrop-blur-sm"
                   >
                     <div className="text-2xl font-light">{num}</div>
                     <div className="mt-2 text-[10px] uppercase tracking-[0.25em] text-zinc-500">
@@ -258,16 +259,16 @@ export default function Page() {
                     key={item.title}
                     type="button"
                     onClick={() => openStone(item)}
-                    whileHover={{ y: -8, rotateX: 4, rotateY: -4 }}
+                    whileHover={{ y: -5 }}
                     whileTap={{ scale: 0.98 }}
-                    style={{ transformStyle: "preserve-3d" }}
-                    className="group overflow-hidden rounded-[30px] border border-white/10 bg-white/5 text-left shadow-2xl outline-none transition [perspective:1000px] hover:border-white/30"
+                    className="group overflow-hidden rounded-[30px] border border-white/10 bg-white/5 text-left shadow-2xl outline-none transition hover:border-white/30"
                   >
                     <div className="overflow-hidden">
                       <img
                         src={item.img}
                         alt={item.title}
-                        className="h-[240px] w-full object-cover transition duration-700 group-hover:scale-110"
+                        loading="lazy"
+                        className="h-[240px] w-full object-cover transition duration-500 group-hover:scale-105"
                       />
                     </div>
                     <div className="p-5">
@@ -306,32 +307,24 @@ export default function Page() {
                 <div className="relative">
                   <button
                     onClick={() => setFullscreen(true)}
-                    className="absolute right-6 top-6 z-30 rounded-full border border-white/20 bg-black/50 p-4 backdrop-blur-xl transition hover:scale-110 hover:bg-white hover:text-black"
+                    className="absolute right-6 top-6 z-30 rounded-full border border-white/20 bg-black/50 p-4 backdrop-blur-sm transition hover:scale-105 hover:bg-white hover:text-black"
                     aria-label="Görseli tam ekran aç"
                   >
                     <Expand size={20} />
                   </button>
 
                   <motion.div
-                    initial={{ opacity: 0, rotateY: -18, scale: 0.92 }}
-                    animate={{ opacity: 1, rotateY: 0, scale: 1 }}
-                    transition={{ duration: 0.8 }}
-                    className="group relative overflow-hidden rounded-[40px] border border-white/10 bg-white/5 p-3 shadow-2xl [perspective:1200px]"
+                    initial={{ opacity: 0, scale: 0.97 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    transition={{ duration: 0.25 }}
+                    className="group relative overflow-hidden rounded-[40px] border border-white/10 bg-white/5 p-3 shadow-2xl"
                   >
-                    <motion.div
-                      whileHover={{ rotateX: 7, rotateY: -7, scale: 1.03 }}
-                      transition={{ type: "spring", stiffness: 180, damping: 18 }}
-                      style={{ transformStyle: "preserve-3d" }}
-                      className="overflow-hidden rounded-[32px]"
-                    >
-                      <img
-                        src={selectedStone.img}
-                        alt={selectedStone.title}
-                        className="h-[420px] w-full object-cover transition duration-700 group-hover:scale-125 md:h-[620px]"
-                      />
-                    </motion.div>
-
-                    <div className="pointer-events-none absolute inset-0 bg-gradient-to-tr from-transparent via-white/10 to-transparent opacity-0 transition duration-700 group-hover:opacity-100" />
+                    <img
+                      src={selectedStone.img}
+                      alt={selectedStone.title}
+                      loading="eager"
+                      className="h-[420px] w-full rounded-[32px] object-cover transition duration-500 group-hover:scale-105 md:h-[620px]"
+                    />
                   </motion.div>
                 </div>
 
@@ -351,8 +344,8 @@ export default function Page() {
                   <div className="mt-10 grid gap-4 sm:grid-cols-3">
                     {[
                       ["01", "Zoom Etkisi"],
-                      ["02", "3D İnceleme"],
-                      ["03", "Premium Doku"],
+                      ["02", "Premium Doku"],
+                      ["03", "Özel Seçki"],
                     ].map(([num, label]) => (
                       <div
                         key={label}
@@ -387,6 +380,7 @@ export default function Page() {
                 <img
                   src="/team/Ridvan-Bilgin.png"
                   alt="Rıdvan Bilgin"
+                  loading="lazy"
                   className="h-[250px] w-full rounded-[30px] object-cover"
                 />
                 <p className="mt-3 text-center">Kurucu Başkan — Rıdvan Bilgin</p>
@@ -403,6 +397,7 @@ export default function Page() {
                   <img
                     src="/team/Ozcan-Oztas.png"
                     alt="Muhammed Özcan Öztaş"
+                    loading="lazy"
                     className="mx-auto mb-4 h-[160px] object-contain"
                   />
                   <p>Uygulama & Saha Sorumlusu</p>
@@ -442,7 +437,7 @@ export default function Page() {
                     key={project.title}
                     type="button"
                     onClick={() => openProject(project)}
-                    whileHover={{ y: -8 }}
+                    whileHover={{ y: -5 }}
                     whileTap={{ scale: 0.98 }}
                     className="group overflow-hidden rounded-[32px] border border-white/10 bg-white/5 text-left outline-none transition hover:border-white/30"
                   >
@@ -450,7 +445,8 @@ export default function Page() {
                       <img
                         src={project.img}
                         alt={project.title}
-                        className="h-full w-full object-cover opacity-80 transition duration-700 group-hover:scale-110 group-hover:opacity-100"
+                        loading="lazy"
+                        className="h-full w-full object-cover opacity-85 transition duration-500 group-hover:scale-105 group-hover:opacity-100"
                       />
                     </div>
                     <div className="p-6">
@@ -480,14 +476,15 @@ export default function Page() {
 
               <div className="grid items-center gap-10 md:grid-cols-2">
                 <motion.div
-                  initial={{ opacity: 0, rotateY: -12, scale: 0.95 }}
-                  animate={{ opacity: 1, rotateY: 0, scale: 1 }}
-                  transition={{ duration: 0.7 }}
+                  initial={{ opacity: 0, scale: 0.97 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  transition={{ duration: 0.25 }}
                   className="overflow-hidden rounded-[40px] border border-white/10 bg-white/5 p-3 shadow-2xl"
                 >
                   <img
                     src={selectedProject.img}
                     alt={selectedProject.title}
+                    loading="eager"
                     className="h-[420px] w-full rounded-[32px] object-cover md:h-[620px]"
                   />
                 </motion.div>
@@ -547,7 +544,7 @@ export default function Page() {
             <div className="min-h-screen px-6 pt-28 pb-20 text-white md:px-14">
               <button
                 onClick={() => go("home")}
-                className="mb-10 flex items-center gap-3 rounded-full border border-white/20 px-5 py-3 text-xs uppercase tracking-[0.25em] backdrop-blur-xl transition hover:bg-white hover:text-black"
+                className="mb-10 flex items-center gap-3 rounded-full border border-white/20 px-5 py-3 text-xs uppercase tracking-[0.25em] backdrop-blur-sm transition hover:bg-white hover:text-black"
               >
                 <ArrowLeft size={16} />
                 Ana Sayfaya Dön
@@ -573,7 +570,7 @@ export default function Page() {
                 <div className="grid gap-4">
                   <a
                     href="tel:+905326894637"
-                    className="group rounded-[32px] border border-white/10 bg-white/5 p-7 backdrop-blur-xl transition hover:-translate-y-1 hover:bg-white hover:text-black"
+                    className="group rounded-[32px] border border-white/10 bg-white/5 p-7 backdrop-blur-sm transition hover:-translate-y-1 hover:bg-white hover:text-black"
                   >
                     <Phone className="mb-6" />
                     <p className="text-sm text-zinc-500 group-hover:text-black/50">Telefon</p>
@@ -582,14 +579,14 @@ export default function Page() {
 
                   <a
                     href="mailto:info@imzamermer.com.tr"
-                    className="group rounded-[32px] border border-white/10 bg-white/5 p-7 backdrop-blur-xl transition hover:-translate-y-1 hover:bg-white hover:text-black"
+                    className="group rounded-[32px] border border-white/10 bg-white/5 p-7 backdrop-blur-sm transition hover:-translate-y-1 hover:bg-white hover:text-black"
                   >
                     <Mail className="mb-6" />
                     <p className="text-sm text-zinc-500 group-hover:text-black/50">E-posta</p>
                     <p className="mt-2 text-2xl font-light">info@imzamermer.com.tr</p>
                   </a>
 
-                  <div className="rounded-[32px] border border-white/10 bg-white/5 p-7 backdrop-blur-xl">
+                  <div className="rounded-[32px] border border-white/10 bg-white/5 p-7 backdrop-blur-sm">
                     <MapPin className="mb-6" />
                     <p className="text-sm text-zinc-500">Konum</p>
                     <p className="mt-2 text-2xl font-light">Adana / Türkiye</p>
@@ -607,11 +604,12 @@ export default function Page() {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 z-[200] flex items-center justify-center bg-black/95 p-4 backdrop-blur-2xl"
+            transition={{ duration: 0.2 }}
+            className="fixed inset-0 z-[200] flex items-center justify-center bg-black/95 p-4 backdrop-blur-sm"
           >
             <button
               onClick={() => setFullscreen(false)}
-              className="absolute right-6 top-6 z-20 rounded-full border border-white/20 bg-white/10 p-4 backdrop-blur-xl transition hover:bg-white hover:text-black"
+              className="absolute right-6 top-6 z-20 rounded-full border border-white/20 bg-white/10 p-4 backdrop-blur-sm transition hover:bg-white hover:text-black"
               aria-label="Tam ekranı kapat"
             >
               <X size={24} />
@@ -627,10 +625,10 @@ export default function Page() {
             </div>
 
             <motion.img
-              initial={{ scale: 0.82, opacity: 0, rotateX: 10 }}
-              animate={{ scale: 1, opacity: 1, rotateX: 0 }}
-              exit={{ scale: 0.82, opacity: 0 }}
-              transition={{ duration: 0.5 }}
+              initial={{ scale: 0.95, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              exit={{ scale: 0.95, opacity: 0 }}
+              transition={{ duration: 0.2 }}
               src={selectedStone.img}
               alt={selectedStone.title}
               className="max-h-[94vh] max-w-[96vw] rounded-[28px] object-contain shadow-2xl"
@@ -645,8 +643,7 @@ export default function Page() {
 function LuxuryBG() {
   return (
     <div className="fixed inset-0 z-0 bg-black">
-      <div className="absolute inset-0 bg-[radial-gradient(circle_at_20%_20%,white,transparent_40%),radial-gradient(circle_at_80%_70%,#caa56a,transparent_35%)] opacity-20" />
-      <div className="absolute inset-0 bg-[repeating-linear-gradient(45deg,transparent_0px,transparent_2px,white_2px,transparent_4px)] opacity-10" />
+      <div className="absolute inset-0 bg-[radial-gradient(circle_at_20%_20%,rgba(255,255,255,0.35),transparent_32%),radial-gradient(circle_at_80%_70%,rgba(202,165,106,0.35),transparent_30%)] opacity-20" />
     </div>
   );
 }
